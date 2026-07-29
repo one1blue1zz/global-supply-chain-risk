@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\RiskScore;
 use App\Models\NewsCache;
 use App\Models\Port;
+use App\Models\Article;
 use App\Services\ExchangeRateService;
 use App\Services\WorldBankService;
 use App\Services\WeatherService;
@@ -40,7 +41,7 @@ class DashboardController extends Controller
         $this->restCountriesService = $restCountriesService;
     }
 
-    
+
     // index
     public function index()
     {
@@ -55,11 +56,6 @@ class DashboardController extends Controller
 
         $currencyOverview = collect($this->getCurrencyData())->take(6);
 
-        
-        
-        
-        
-        
         $recentActivities = class_exists(\App\Models\ActivityLog::class)
             ? \App\Models\ActivityLog::with('user')
                 ->where('user_id', Auth::id())
@@ -73,6 +69,12 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Ambil artikel internal
+        $articles = Article::where('is_published', true)
+            ->latest()
+            ->limit(6)
+            ->get();
+
         return view('dashboard.index', compact(
             'riskSummary',
             'latestRates',
@@ -82,11 +84,12 @@ class DashboardController extends Controller
             'sentimentSummary',
             'currencyOverview',
             'recentActivities',
-            'highRiskCountries'
+            'highRiskCountries',
+            'articles'
         ));
     }
 
-    
+
     // countries index
     public function countriesIndex()
     {
@@ -97,7 +100,7 @@ class DashboardController extends Controller
         return view('countries.index', compact('countries', 'riskSummary', 'latestRates'));
     }
 
-    
+
     // analytics
     public function analytics()
     {
@@ -121,30 +124,11 @@ class DashboardController extends Controller
             $query->latest('published_at')->limit(10);
         }])->findOrFail($id);
 
-        
-        
-        
         \App\Models\ActivityLog::record('country.viewed', $country, Auth::id(), [
             'name' => $country->name,
             'code' => $country->code,
         ]);
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         $needsBackfill = !$country->gdp || !$country->inflation || !$country->population
             || !$country->exports || !$country->imports || !$country->reserves
             || !$country->region || !$country->subregion || empty($country->languages);
@@ -212,13 +196,8 @@ class DashboardController extends Controller
             })->afterResponse();
         }
 
-        
-        
-        
-        
         $geoSummary = $this->geographyService->getSummary($country->name);
 
-        
         $ports = $country->ports();
 
         $riskTrend = $country->riskScores->map(function($score) {
@@ -228,8 +207,6 @@ class DashboardController extends Controller
             ];
         });
 
-        
-        
         $economicHistory = Cache::remember("economic_history_{$country->code}", 86400, function () use ($country) {
             return [
                 'gdp' => $this->worldBankService->getGDPHistory($country->code, 10),
@@ -246,17 +223,6 @@ class DashboardController extends Controller
     // weather monitoring
     public function weatherMonitoring()
     {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         $countries = Country::whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->with('latestRiskScore')
@@ -284,10 +250,7 @@ class DashboardController extends Controller
 
         $sentimentSummary = $this->getSentimentSummary();
 
-        
-        
-        
-        $articles = \App\Models\Article::where('is_published', true)
+        $articles = Article::where('is_published', true)
             ->latest()
             ->limit(6)
             ->get();
@@ -306,7 +269,7 @@ class DashboardController extends Controller
 
         $sentimentSummary = $this->getSentimentSummary();
 
-        $articles = \App\Models\Article::where('is_published', true)
+        $articles = Article::where('is_published', true)
             ->where('category', $category)
             ->latest()
             ->limit(6)

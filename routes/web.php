@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    
+
     if (Auth::check()) {
         return redirect()->route('dashboard');
     }
@@ -22,18 +22,18 @@ Route::middleware('guest')->group(function () {
         return view('auth.login');
     })->name('login');
 
-    
+
     Route::get('/auth/google', [\App\Http\Controllers\Auth\GoogleController::class, 'redirect'])
         ->name('auth.google');
     Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\GoogleController::class, 'callback'])
         ->name('auth.google.callback');
 
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
     Route::get('/forgot-password', function () {
         return view('auth.forgot-password');
     })->name('password.request');
@@ -54,8 +54,8 @@ Route::middleware('guest')->group(function () {
             return back()->with('status', 'Link reset password sudah dikirim ke email Anda.');
         }
 
-        
-        
+
+
         return back()->with('status', 'Jika email terdaftar, link reset password sudah dikirim.');
     })->middleware('throttle:5,1')->name('password.email');
 
@@ -143,41 +143,41 @@ Route::post('/logout', function (Request $request) {
 })->name('logout');
 
 Route::middleware('auth')->group(function () {
-    
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    
-    
-    
+
+
+
     Route::get('/countries', [DashboardController::class, 'countriesIndex'])->name('countries.index');
     Route::get('/countries/{id}', [DashboardController::class, 'countryDashboard'])->name('country.dashboard');
-    
+
     Route::get('/dashboard/country/{id}', [DashboardController::class, 'countryDashboard'])->name('country.dashboard.legacy');
 
-    
+
     Route::get('/analytics', [DashboardController::class, 'analytics'])->name('analytics.index');
 
     Route::get('/weather', [DashboardController::class, 'weatherMonitoring'])->name('weather');
     Route::get('/currency', [DashboardController::class, 'currencyDashboard'])->name('currency');
 
-    
+
     Route::get('/news', [DashboardController::class, 'newsDashboard'])->name('news.index');
     Route::get('/news/category/{category}', [DashboardController::class, 'newsByCategory'])->name('news.category');
 
-    
+
     Route::get('/ports', [DashboardController::class, 'portDashboard'])->name('ports.index');
     Route::get('/comparison', [DashboardController::class, 'comparison'])->name('comparison');
     Route::post('/comparison', [DashboardController::class, 'comparisonData'])->name('comparison.data');
     Route::get('/watchlist', [DashboardController::class, 'watchlist'])->name('watchlist');
 
-    
+
     Route::post('/api/watchlist/toggle/{countryId}', [WatchlistController::class, 'toggle'])->name('watchlist.toggle.id');
     Route::post('/api/watchlist/toggle', [WatchlistController::class, 'toggle'])->name('watchlist.toggle');
     Route::post('/api/watchlist/remove', [WatchlistController::class, 'remove'])->name('watchlist.remove');
 
-    
-    
-    
+
+
+
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/ports', [AdminController::class, 'index'])->name('ports.index');
@@ -192,7 +192,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/analytics/user-behavior', [AdminController::class, 'userBehavior'])->name('analytics.behavior');
         Route::get('/analytics/user-behavior/{id}', [AdminController::class, 'userBehaviorDetail'])->name('analytics.behavior.user');
 
-        
+
         Route::get('/articles', [AdminController::class, 'articlesIndex'])->name('articles.index');
         Route::get('/articles/create', [AdminController::class, 'articlesCreate'])->name('articles.create');
         Route::post('/articles', [AdminController::class, 'articlesStore'])->name('articles.store');
